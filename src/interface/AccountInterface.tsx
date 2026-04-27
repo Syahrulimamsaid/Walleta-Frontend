@@ -1,5 +1,5 @@
 import User from "./UserInterface";
-import Transaction from "./TransInterface";
+import {Transaction} from "./TransInterface";
 
 interface Account {
   id: string;

@@ -6,12 +6,12 @@ import { IconCirclePlus } from "@tabler/icons-react";
 import Button from "../../components/ui/button/Button";
 import { Toast } from "../../components/ui/alert/Toast";
 import { useNavigate } from "react-router";
-import Transaction from "../../interface/TransInterface";
+import { HeaderTransaction } from "../../interface/TransInterface";
 import { formatRupiah } from "../../helpers/formatRupiah";
 
 const IndexTrans = () => {
   const navigate = useNavigate();
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [transactions, setTransactions] = useState<HeaderTransaction[]>([]);
   const transController = new TransController();
 
   useEffect(() => {
@@ -31,17 +31,17 @@ const IndexTrans = () => {
 
   const getCategoryIcon = (name?: string) => {
     switch (name) {
-      case "Makanan":
+      case "Food":
         return "🍜";
-      case "Transportasi":
+      case "Transport":
         return "🚗";
-      case "Belanja":
+      case "Shopping":
         return "🛍️";
       case "Hiburan":
         return "🎮";
-      case "Gaji":
+      case "Salary":
         return "💰";
-      case "Bonus":
+      case "Freelance":
         return "🎁";
       default:
         return "📌";
@@ -73,12 +73,12 @@ const IndexTrans = () => {
                 <>
                   {transactions.map((data, key) => (
                     <div
-                      className="rounded-xl border bg-white dark:bg-gray-900 dark:border-gray-800 text-gray-900 p-4 shadow-sm space-y-4 m-2"
+                      className="rounded-xl border  bg-white dark:bg-gray-900 dark:border-gray-800 text-gray-900 p-4 shadow-sm space-y-4 m-2 text-xs md:text-sm"
                       key={key}
                     >
-                      <div className="flex justify-between items-center">
+                      <div className="flex justify-between items-center bg-blue-100 dark:bg-blue-950 rounded-md p-2">
                         <div className="flex items-center gap-2">
-                          <span className="text-xl font-bold dark:text-white">
+                          <span className="text-sm md:text-xl font-bold dark:text-white">
                             {new Date(data.date).getDate()}
                           </span>
                           <span className="text-xs bg-gray-200 dark:bg-blue-500 dark:text-white px-2 py-0.5 rounded">
@@ -94,39 +94,52 @@ const IndexTrans = () => {
                           </span>
                         </div>
 
-                        <div className="flex gap-4 text-sm">
+                        <div className="flex gap-4">
                           <span className="font-semibold text-blue-500">
-                            {formatRupiah(0)}
+                            {formatRupiah(data.income)}
                           </span>
                           <span className="font-semibold text-red-500">
-                            {formatRupiah(data.amount)}
+                            {formatRupiah(data.expense)}
                           </span>
                         </div>
                       </div>
 
-                      <div className="space-y-3">
-                        <div className="flex justify-between items-center">
-                          <div className="flex gap-3 items-start">
-                            <div className="text-lg">
-                              {getCategoryIcon(data.category?.name)}
+                      {data.detail.map((detail, key) => (
+                        <div className="space-y-3 ps-1 pe-1" key={key}>
+                          <div className="grid grid-cols-12 items-center">
+                            <div className="col-span-4 md:col-span-2 flex gap-3 items-center">
+                              <div className="text-lg">
+                                {getCategoryIcon(detail.category?.name)}
+                              </div>
+                              <div>
+                                <p className="font-medium dark:text-gray-300">
+                                  {detail.category?.name}
+                                </p>
+                                <p className="text-xs text-gray-400">
+                                  {detail.category?.type}
+                                </p>
+                              </div>
                             </div>
-                            <div>
-                              <p className="text-sm font-medium dark:text-gray-300">
-                                {data.category?.name}
+                            <div className="col-span-5 md:col-span-6">
+                              <p className="font-semibold text-gray-700">
+                                {detail.description}
                               </p>
-                              <p className="text-xs text-gray-400">
-                                {data.description}
+                              <p className="text-gray-500">
+                                {detail.account?.name}
                               </p>
                             </div>
-                            <div className="ml-4 text-sm text-gray-600">
-                              {data.account?.name}
+                            <div
+                              className={`col-span-3 md:col-span-4 text-end ${
+                                detail.category?.type === "INCOME"
+                                  ? "text-blue-500"
+                                  : "text-red-500"
+                              }`}
+                            >
+                              {formatRupiah(detail.amount)}
                             </div>
-                          </div>
-                          <div className={`text-sm ${data.category?.type == 'INCOME' ? 'text-blue-500':'text-red-500'}`}>
-                            {formatRupiah(data.amount)}
                           </div>
                         </div>
-                      </div>
+                      ))}
                     </div>
                   ))}
                 </>

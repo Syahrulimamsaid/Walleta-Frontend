@@ -3,8 +3,7 @@ import Account from "./AccountInterface";
 import Category from "./CategoryInterface";
 
 type TransactionType = "DEBIT" | "CREDIT";
-
-interface Transaction {
+export interface Transaction {
   id: string;
   amount: number;
   type: TransactionType;
@@ -20,4 +19,11 @@ interface Transaction {
   category?: Category;
 }
 
-export default Transaction;
+export interface HeaderTransaction {
+  date: string;
+  income: number;
+  expense: number;
+
+  detail: Transaction[];
+}
+

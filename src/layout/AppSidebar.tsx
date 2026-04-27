@@ -1,11 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
 import {
-  LayoutDashboard,
   Wallet,
   FileText,
   User,
-  PieChartIcon,
   GridIcon,
   ChevronDownIcon,
 } from "lucide-react";

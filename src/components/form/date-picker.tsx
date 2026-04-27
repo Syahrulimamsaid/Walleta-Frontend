@@ -12,6 +12,7 @@ type PropsType = {
   onChange?: Hook | Hook[];
   defaultDate?: DateOption;
   label?: string;
+  Type?: "date" | "date-time";
   placeholder?: string;
 };
 
@@ -20,6 +21,7 @@ export default function DatePicker({
   mode,
   onChange,
   label,
+  Type,
   defaultDate,
   placeholder,
 }: PropsType) {
@@ -28,9 +30,10 @@ export default function DatePicker({
       mode: mode || "single",
       static: true,
       monthSelectorType: "static",
-      dateFormat: "Y-m-d",
+      dateFormat: Type == 'date-time'? "Y-m-d H:i":"Y-m-d" ,
       defaultDate,
       onChange,
+      enableTime: Type == 'date-time'? true:false,
     });
 
     return () => {
@@ -38,7 +41,7 @@ export default function DatePicker({
         flatPickr.destroy();
       }
     };
-  }, [mode, onChange, id, defaultDate]);
+  }, [mode, onChange, id, defaultDate, Type]);
 
   return (
     <div>

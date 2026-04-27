@@ -1,4 +1,4 @@
-import Transaction from "./TransInterface";
+import {Transaction} from "./TransInterface";
 import User from "./UserInterface";
 
 export type CategoryType = "INCOME" | "EXPENSE";

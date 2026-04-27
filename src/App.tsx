@@ -23,6 +23,7 @@ import { Toaster } from "react-hot-toast";
 import AuthMiddleware from "./Middleware/AuthMIddleware";
 import GuestOnly from "./Middleware/GuestMiddleware";
 import IndexTrans from "./pages/Trans/Index";
+import AddTrans from "./pages/Trans/Add";
 
 export default function App() {
   return (
@@ -58,8 +59,8 @@ export default function App() {
 
               {/* Menu */}
               <Route path="/trans" element={<IndexTrans />} />
-              {/* <Route path="/trans/add" element={<AddDelivery />} />
-              <Route
+              <Route path="/trans/add" element={<AddTrans />} />
+              {/* <Route
                 path="/trans/edit/:no_delivery"
                 element={<EditDelivery />}
               /> */}
