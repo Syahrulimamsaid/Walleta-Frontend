@@ -1,195 +1,277 @@
-import PageBreadcrumb from "../../components/common/PageBreadCrumb.tsx";
-import ComponentCard from "../../components/common/ComponentCard.tsx";
+import PageBreadcrumb from "../../components/common/PageBreadCrumb";
+import ComponentCard from "../../components/common/ComponentCard";
 import { useEffect, useState } from "react";
-import Button from "../../components/ui/button/Button.tsx";
-import { Toast } from "../../components/ui/alert/Toast.tsx";
-import Label from "../../components/form/Label.tsx";
-import Input from "../../components/form/input/InputField.tsx";
-import Select from "../../components/form/Select.tsx";
+import Button from "../../components/ui/button/Button";
+import { Toast } from "../../components/ui/alert/Toast";
+import Label from "../../components/form/Label";
+import Input from "../../components/form/input/InputField";
+import Select from "../../components/form/Select";
+import DatePicker from "../../components/form/date-picker";
+import { Transaction } from "../../interface/TransInterface";
+import CategoryController from "../../controller/CategoryController";
+import Category from "../../interface/CategoryInterface";
+import AccountController from "../../controller/AccountController";
+import Account from "../../interface/AccountInterface";
+import Option from "../../interface/OptionInterface";
+import TransController from "../../controller/TransController";
 import { useNavigate, useParams } from "react-router";
-import BarangController from "../../controller/TransController.tsx";
-import Barang from "../../interface/BarangInterface.tsx";
-import Delivery from "../../interface/TransInterface.tsx";
-import DeliveryController from "../../controller/DeliveryController.tsx";
-import Option from "../../interface/OptionInterface.tsx";
-import DatePicker from "../../components/form/date-picker.tsx";
 
-const Edit = () => {
-  const { no_delivery } = useParams<{ no_delivery: string }>();
+const EditTrans = () => {
+  const { id } = useParams();
   const navigate = useNavigate();
 
-  const deliveryController = new DeliveryController();
-  const barangController = new BarangController();
+  const categoryController = new CategoryController();
+  const accountController = new AccountController();
+  const transController = new TransController();
 
-  const [delivery, setDelivery] = useState<Delivery>(null!);
-  const [barang, setBarang] = useState<Barang | null>(null);
-  const [satuan, setSatuan] = useState<Option[]>([]);
+  const [trans, setTrans] = useState<Transaction>({
+    amount: 0,
+    description: "",
+    date: new Date().toISOString(),
+    categoryId: "",
+    accountId: "",
+  });
+
+  const [category, setCategory] = useState<Option[]>([]);
+  const [account, setAccount] = useState<Option[]>([]);
+  const [type, setType] = useState<"income" | "expense">("income");
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    e.preventDefault();
     const { name, value } = e.target;
-    setDelivery((prev) => ({ ...(prev as Delivery), [name]: value }));
-  };
 
-  const handleSelectBarang = (value: string) => {
-    setDelivery((prev) => ({
-      ...(prev as Delivery),
-      kode_customer: value,
-      kode_satuan: satuan.find((a) => a.value === value)?.label as string,
+    setTrans((prev) => ({
+      ...prev,
+      [name]: name === "amount" ? Number(value) : value,
     }));
   };
 
-  const getData = async () => {
+  const handleSelect = (value: string, name: string) => {
+    const keyMap: Record<string, string> = {
+      category: "categoryId",
+      account: "accountId",
+    };
+
+    const key = keyMap[name];
+    if (!key) return;
+
+    setTrans((prev) => ({
+      ...prev,
+      [key]: value,
+    }));
+  };
+
+  const handleDateChange = (dates: Date | Date[]) => {
+    const value = Array.isArray(dates) ? dates[0] : dates;
+
+    setTrans((prev) => ({
+      ...prev,
+      date: value.toISOString(),
+    }));
+  };
+
+  const getDetail = async () => {
     try {
-      const res = await deliveryController.getByDelivery(
+      const data = await transController.getById(
         localStorage.getItem("token") as string,
-        no_delivery as string,
+        id as string
       );
-      setDelivery(res.data);
-    } catch (err: any) {
-      Toast({
-        message: err.response?.data?.errors || "Load failed",
-        variant: "error",
+
+      setTrans({
+        amount: data.amount,
+        description: data.description,
+        date: data.date,
+        categoryId: data.categoryId,
+        accountId: data.accountId,
       });
+
+      // set type berdasarkan data
+      setType(data.type === "CREDIT" ? "income" : "expense");
+    } catch  (err: unknown) {
+      if (err instanceof Error) {
+        Toast({ message: err.message, variant: "error" });
+      }
     }
   };
 
-  const getBarang = async () => {
+  const getCategory = async (typeParam: "INCOME" | "EXPENSE") => {
     try {
-      const data = await barangController.get(
+      const data = await categoryController.get(
         localStorage.getItem("token") as string,
+        typeParam
       );
-      setBarang(
-        data.data.map((item: Barang) => ({
-          value: item.kode_barang,
-          label: `${item.nama_barang}  | Satuan : ${item.kode_satuan}`,
-        })),
+
+      setCategory(
+        data.map((item: Category) => ({
+          value: item.id,
+          label: item.name,
+        }))
       );
-      setSatuan(
-        data.data.map((item: Barang) => ({
-          value: item.kode_barang,
-          label: item.kode_satuan,
-        })),
+    } catch  (err: unknown) {
+      if (err instanceof Error) {
+        Toast({ message: err.message, variant: "error" });
+      }
+    }
+  };
+
+  const getAccount = async () => {
+    try {
+      const data = await accountController.get(
+        localStorage.getItem("token") as string
       );
-    } catch (err) {
-      Toast({ message: err.response.data.errors, variant: "error" });
+
+      setAccount(
+        data.map((item: Account) => ({
+          value: item.id,
+          label: item.name,
+        }))
+      );
+    } catch  (err: unknown) {
+      if (err instanceof Error) {
+        Toast({ message: err.message, variant: "error" });
+      }
     }
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
+    if (!trans.amount || !trans.categoryId || !trans.accountId) {
+      Toast({ message: "Lengkapi semua field", variant: "error" });
+      return;
+    }
+
     try {
-      await deliveryController.update(
+      await transController.update(
         localStorage.getItem("token") as string,
-        delivery as Delivery,
+        id as string,
+        {
+          ...trans,
+          type: type === "income" ? "CREDIT" : "DEBIT",
+        }
       );
+
       Toast({ message: "Update success", variant: "success" });
-      navigate("/delivery");
-    } catch (err: any) {
-      Toast({
-        message: err.response?.data?.errors || "Update failed",
-        variant: "error",
-      });
+
+      setTimeout(() => {
+        navigate("/trans");
+      }, 500);
+    } catch  (err: unknown) {
+      if (err instanceof Error) {
+        Toast({ message: err.message, variant: "error" });
+      }
     }
   };
 
   useEffect(() => {
-    getData();
-    getBarang();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    if (id) getDetail();
+    getAccount();
+  }, [id]);
 
-  if (!barang) return null;
+  useEffect(() => {
+    getCategory(type === "income" ? "INCOME" : "EXPENSE");
+  }, [type]);
+
 
   return (
     <>
-      <PageBreadcrumb pageTitle="Edit Delivery" />
+      <PageBreadcrumb pageTitle="Edit Transaksi" />
+
       <div className="mt-5 space-y-6">
-        <form onSubmit={handleSubmit}>
-          <ComponentCard title="">
-            <div className="space-y-6">
+        <ComponentCard title="">
+          <div className="flex justify-center gap-2 mb-10">
+            <Button
+              type="button"
+              className={`flex-1 ${
+                type === "income" ? "bg-blue-600 text-white" : "bg-gray-800"
+              }`}
+              onClick={() => setType("income")}
+            >
+              Pendapatan
+            </Button>
+
+            <Button
+              type="button"
+              className={`flex-1 ${
+                type === "expense" ? "bg-red-400 text-white" : "bg-gray-800"
+              }`}
+              onClick={() => setType("expense")}
+            >
+              Pengeluaran
+            </Button>
+          </div>
+
+          <form onSubmit={handleSubmit} noValidate>
+            <div className="space-y-6 mb-15">
               <div>
-                <Label htmlFor="input">Nomer SP</Label>
-                <Input
-                  type="text"
-                  name="nomer_sp"
-                  required
-                  id="nomer_sp"
-                  onChange={handleChange}
-                  placeholder="Enter Nomer SP"
-                  value={delivery?.nomer_sp}
-                />
-              </div>{" "}
-              <div>
-                <Label htmlFor="input">Nomer PO</Label>
-                <Input
-                  type="text"
-                  name="nomer_po"
-                  required
-                  id="nomer_po"
-                  value={delivery?.nomer_po}
-                  onChange={handleChange}
-                  placeholder="Enter Nomer PO"
-                />
-              </div>{" "}
-              <div>
-                <Label htmlFor="input">Tanggal</Label>
+                <Label>Tanggal</Label>
                 <DatePicker
-                  id="tgl_sp"
+                  id="date"
+                  onChange={handleDateChange}
+                  Type="date-time"
+                  defaultDate={new Date(trans.date)}
+                />
+              </div>
+
+              <div>
+                <Label>Total</Label>
+                <Input
+                  name="amount"
+                  value={trans.amount}
                   onChange={handleChange}
-                  defaultDate={delivery?.tgl_sp}
-                />
-              </div>{" "}
-              <div>
-                <Label>Barang</Label>
-                <Select
-                  options={barang}
-                  required={true}
-                  defaultValue={delivery?.kode_barang}
-                  placeholder="Select an barang"
-                  onChange={handleSelectBarang}
-                  className="dark:bg-dark-900"
-                />
-              </div>{" "}
-              <div>
-                <Label htmlFor="input">Satuan</Label>
-                <Input
-                  type="text"
-                  name="kode_satuan"
-                  disabled
-                  id="kode_satuan"
-                  value={delivery?.kode_satuan}
-                />
-              </div>{" "}
-              <div>
-                <Label htmlFor="input">Quantity</Label>
-                <Input
                   type="number"
-                  name="qty"
-                  value={delivery?.qty}
-                  required
-                  id="qty"
-                  onChange={handleChange}
                 />
-              </div>{" "}
+              </div>
+
+              <div>
+                <Label>Kategori</Label>
+                <Select
+                  options={category}
+                  name="category"
+                  defaultValue={trans.categoryId}
+                  onChange={handleSelect}
+                />
+              </div>
+
+              <div>
+                <Label>Aset</Label>
+                <Select
+                  options={account}
+                  name="account"
+                  defaultValue={trans.accountId}
+                  onChange={handleSelect}
+                />
+              </div>
+
+              <div>
+                <Label>Deskripsi</Label>
+                <Input
+                  name="description"
+                  value={trans.description ?? ""}
+                  onChange={handleChange}
+                  type="text"
+                />
+              </div>
             </div>
 
-            <div className="flex justify-end mt-6">
+            <div className="flex gap-2">
+              <Button type="submit" className="flex-4">
+                Update
+              </Button>
+
               <Button
                 type="button"
                 variant="outline"
-                className="me-4"
-                onClick={() => navigate("/delivery")}
+                className="flex-1"
+                onClick={() => navigate("/trans")}
               >
                 Back
               </Button>
-              <Button type="submit">Save</Button>
             </div>
-          </ComponentCard>
-        </form>
+          </form>
+        </ComponentCard>
       </div>
     </>
   );
 };
 
-export default Edit;
+export default EditTrans;

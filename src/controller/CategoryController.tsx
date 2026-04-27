@@ -4,12 +4,12 @@ import Category from "../interface/CategoryInterface";
 class CategoryController {
   async get(token: string, type: string): Promise<Category[]> {
     try {
-      const data = await API.get<Category[]>(`/category/${type}`, {
+      const data = await API.get(`/category/${type}`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
       });
-      return data.data;
+      return data.data.data;
     } catch (e) {
       console.error(e);
       throw e;

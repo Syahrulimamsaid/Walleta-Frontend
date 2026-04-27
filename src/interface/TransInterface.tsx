@@ -4,15 +4,15 @@ import Category from "./CategoryInterface";
 
 type TransactionType = "DEBIT" | "CREDIT";
 export interface Transaction {
-  id: string;
+  id?: string;
   amount: number;
-  type: TransactionType;
+  type?: TransactionType;
   description?: string | null;
   date: string;
-  userId: string;
+  userId?: string;
   accountId: string;
   categoryId: string;
-  createdAt: string;
+  createdAt?: string;
 
   user?: User;
   account?: Account;

@@ -4,7 +4,8 @@ import Option from "../../interface/OptionInterface";
 interface SelectProps {
   options: Option[];
   placeholder?: string;
-  onChange: (value: string) => void;
+  name?: string;
+  onChange: (value: string, name: string) => void;
   className?: string;
   defaultValue?: string;
   required?: boolean;
@@ -12,6 +13,7 @@ interface SelectProps {
 
 const Select: React.FC<SelectProps> = ({
   options,
+  name = "",
   placeholder = "Select an option",
   onChange,
   className = "",
@@ -24,7 +26,7 @@ const Select: React.FC<SelectProps> = ({
   const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const value = e.target.value;
     setSelectedValue(value);
-    onChange(value); // Trigger parent handler
+    onChange(value, e.target.name);
   };
 
   return (
@@ -36,6 +38,7 @@ const Select: React.FC<SelectProps> = ({
       } ${className}`}
       value={selectedValue}
       required={required}
+      name={name}
       onChange={handleChange}
     >
       {/* Placeholder option */}

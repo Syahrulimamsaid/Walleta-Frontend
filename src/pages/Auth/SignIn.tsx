@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { EyeCloseIcon, EyeIcon } from "../../icons";
-import Label from "./../../components/form/Label";
-import Input from "./../../components/form/input/InputField";
-import Button from "./../../components/ui/button/Button";
 import { Toast } from "../../components/ui/alert/Toast";
 import AuthController from "../../controller/AuthController";
 import { useNavigate } from "react-router";
+import Label from "../../components/form/Label";
+import Input from "../../components/form/input/InputField";
+import { EyeCloseIcon, EyeIcon } from "../../icons";
+import Button from "../../components/ui/button/Button";
 
 interface Auth {
   email: string;
@@ -28,13 +28,10 @@ export default function SignIn() {
       await authController.login(auth!.email, auth!.password);
       Toast({ message: "Login Success", variant: "success" });
       navigate("/");
-    } catch (err) {
-      // if (err instanceof Error) {
-      //   console.log('masuk');
-        Toast({ message: err.response.data.errors, variant: "error" });
-      // } else {
-      //   Toast({ message: err.response.data.errors, variant: "error" });
-      // }
+    } catch (err: unknown) {
+      if (err instanceof Error) {
+        Toast({ message: err.message, variant: "error" });
+      }
     }
   };
 
@@ -94,7 +91,7 @@ export default function SignIn() {
                     </div>
                   </div>
                   <div className="mt-5">
-                    <Button className="w-full" size="sm">
+                    <Button className="w-full" size="sm" type="submit">
                       Sign in
                     </Button>
                   </div>

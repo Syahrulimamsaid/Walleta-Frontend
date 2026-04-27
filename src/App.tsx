@@ -24,6 +24,7 @@ import AuthMiddleware from "./Middleware/AuthMIddleware";
 import GuestOnly from "./Middleware/GuestMiddleware";
 import IndexTrans from "./pages/Trans/Index";
 import AddTrans from "./pages/Trans/Add";
+import EditTrans from "./pages/Trans/Edit";
 
 export default function App() {
   return (
@@ -60,10 +61,10 @@ export default function App() {
               {/* Menu */}
               <Route path="/trans" element={<IndexTrans />} />
               <Route path="/trans/add" element={<AddTrans />} />
-              {/* <Route
-                path="/trans/edit/:no_delivery"
-                element={<EditDelivery />}
-              /> */}
+              <Route
+                path="/trans/edit/:id"
+                element={<EditTrans />}
+              />
 
               {/* Charts */}
               <Route path="/line-chart" element={<LineChart />} />
