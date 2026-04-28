@@ -34,7 +34,7 @@ const EditTrans = () => {
 
   const [category, setCategory] = useState<Option[]>([]);
   const [account, setAccount] = useState<Option[]>([]);
-  const [type, setType] = useState<"income" | "expense">("income");
+  const [type, setType] = useState<"INCOME" | "EXPENSE" | "">("");
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -73,40 +73,40 @@ const EditTrans = () => {
     try {
       const data = await transController.getById(
         localStorage.getItem("token") as string,
-        id as string
+        id as string,
       );
 
       setTrans({
         amount: data.amount,
         description: data.description,
         date: data.date,
-        categoryId: data.categoryId,
-        accountId: data.accountId,
+        categoryId: data.category?.id as string,
+        accountId: data.account?.id as string,
       });
 
       // set type berdasarkan data
-      setType(data.type === "CREDIT" ? "income" : "expense");
-    } catch  (err: unknown) {
+      setType(data.category?.type ?? 'INCOME');
+    } catch (err: unknown) {
       if (err instanceof Error) {
         Toast({ message: err.message, variant: "error" });
       }
     }
   };
 
-  const getCategory = async (typeParam: "INCOME" | "EXPENSE") => {
+  const getCategory = async (typeParam: "INCOME" | "EXPENSE" | "") => {
     try {
       const data = await categoryController.get(
         localStorage.getItem("token") as string,
-        typeParam
+        typeParam,
       );
 
       setCategory(
         data.map((item: Category) => ({
           value: item.id,
           label: item.name,
-        }))
+        })),
       );
-    } catch  (err: unknown) {
+    } catch (err: unknown) {
       if (err instanceof Error) {
         Toast({ message: err.message, variant: "error" });
       }
@@ -116,16 +116,16 @@ const EditTrans = () => {
   const getAccount = async () => {
     try {
       const data = await accountController.get(
-        localStorage.getItem("token") as string
+        localStorage.getItem("token") as string,
       );
 
       setAccount(
         data.map((item: Account) => ({
           value: item.id,
           label: item.name,
-        }))
+        })),
       );
-    } catch  (err: unknown) {
+    } catch (err: unknown) {
       if (err instanceof Error) {
         Toast({ message: err.message, variant: "error" });
       }
@@ -146,8 +146,8 @@ const EditTrans = () => {
         id as string,
         {
           ...trans,
-          type: type === "income" ? "CREDIT" : "DEBIT",
-        }
+          type: type === "INCOME" ? "CREDIT" : "DEBIT",
+        },
       );
 
       Toast({ message: "Update success", variant: "success" });
@@ -155,7 +155,7 @@ const EditTrans = () => {
       setTimeout(() => {
         navigate("/trans");
       }, 500);
-    } catch  (err: unknown) {
+    } catch (err: unknown) {
       if (err instanceof Error) {
         Toast({ message: err.message, variant: "error" });
       }
@@ -163,14 +163,15 @@ const EditTrans = () => {
   };
 
   useEffect(() => {
-    if (id) getDetail();
     getAccount();
+    if (id) getDetail();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
   useEffect(() => {
-    getCategory(type === "income" ? "INCOME" : "EXPENSE");
+    getCategory(type || "");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [type]);
-
 
   return (
     <>
@@ -182,9 +183,9 @@ const EditTrans = () => {
             <Button
               type="button"
               className={`flex-1 ${
-                type === "income" ? "bg-blue-600 text-white" : "bg-gray-800"
+                type === "INCOME" ? "bg-blue-600 text-white" : "bg-gray-800"
               }`}
-              onClick={() => setType("income")}
+              onClick={() => setType("INCOME")}
             >
               Pendapatan
             </Button>
@@ -192,9 +193,9 @@ const EditTrans = () => {
             <Button
               type="button"
               className={`flex-1 ${
-                type === "expense" ? "bg-red-400 text-white" : "bg-gray-800"
+                type === "EXPENSE" ? "bg-red-400 text-white" : "bg-gray-800"
               }`}
-              onClick={() => setType("expense")}
+              onClick={() => setType("EXPENSE")}
             >
               Pengeluaran
             </Button>
@@ -227,7 +228,7 @@ const EditTrans = () => {
                 <Select
                   options={category}
                   name="category"
-                  defaultValue={trans.categoryId}
+                  defaultValue={trans.accountId}
                   onChange={handleSelect}
                 />
               </div>
@@ -237,7 +238,7 @@ const EditTrans = () => {
                 <Select
                   options={account}
                   name="account"
-                  defaultValue={trans.accountId}
+                  defaultValue={trans.categoryId}
                   onChange={handleSelect}
                 />
               </div>

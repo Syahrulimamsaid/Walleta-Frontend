@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Option from "../../interface/OptionInterface";
 
 interface SelectProps {
@@ -28,6 +28,15 @@ const Select: React.FC<SelectProps> = ({
     setSelectedValue(value);
     onChange(value, e.target.name);
   };
+
+  useEffect(() => {
+    console.log('defauul : ' + defaultValue);
+    setSelectedValue(defaultValue);
+  }, [defaultValue]);  
+  
+  useEffect(() => {
+    console.log(options);
+  }, [options]);
 
   return (
     <select

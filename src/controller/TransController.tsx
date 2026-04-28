@@ -15,6 +15,20 @@ class TransController {
     }
   }
 
+  async getById(token: string, id:string): Promise<Transaction> {
+    try {
+      const data = await API.get(`/trans/${id}`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      return data.data.data;
+    } catch (e) {
+      console.error(e);
+      throw e;
+    }
+  }
+
   async create(token: string, data: Transaction) {
     // eslint-disable-next-line no-useless-catch
     try {
