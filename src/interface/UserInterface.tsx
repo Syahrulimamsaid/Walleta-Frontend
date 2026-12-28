@@ -1,5 +1,5 @@
 import Account from "./AccountInterface";
-import Transaction from "./TransInterface";
+import { Transaction } from "./TransInterface";
 import Category from "./CategoryInterface";
 
 interface User {

@@ -1,53 +1,118 @@
-import API from "../config/API";
+import apiClient, { unwrapData } from "../services/apiClient";
+import { useSettingsStore } from "../stores/useSettingsStore";
+import { UserProfile } from "../types";
+
+export interface AuthResponsePayload {
+  accessToken?: string;
+  refreshToken?: string;
+  token?: string;
+  tokens?: {
+    accessToken?: string;
+    refreshToken?: string;
+  };
+  user?: Partial<UserProfile>;
+  id?: string;
+  name?: string;
+  email?: string;
+  role?: string;
+  organizationId?: string;
+  organizationName?: string;
+  plan?: string;
+  permissions?: string[];
+}
+
+function persistAuthData(data: AuthResponsePayload) {
+  // Support both cookie-based auth (no token in body) and JSON token fallback.
+  const accessToken =
+    data.tokens?.accessToken ?? data.accessToken ?? data.token;
+  const refreshToken = data.tokens?.refreshToken ?? data.refreshToken;
+
+  if (accessToken) {
+    localStorage.setItem("token", accessToken);
+  }
+  if (refreshToken) {
+    localStorage.setItem("refreshToken", refreshToken);
+  }
+
+  const user = data.user ?? data;
+  const profilePatch: Partial<UserProfile> = {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    organizationId: user.organizationId,
+    organizationName: user.organizationName,
+    plan: user.plan,
+    permissions: user.permissions,
+  };
+
+  if (profilePatch.id) localStorage.setItem("userId", profilePatch.id);
+  if (profilePatch.name) localStorage.setItem("name", profilePatch.name);
+  if (profilePatch.email) localStorage.setItem("email", profilePatch.email);
+  if (profilePatch.role) localStorage.setItem("role", String(profilePatch.role));
+  if (profilePatch.organizationId) {
+    localStorage.setItem("organizationId", profilePatch.organizationId);
+  }
+  if (profilePatch.plan) localStorage.setItem("plan", String(profilePatch.plan));
+
+  useSettingsStore.getState().setAuthUser(profilePatch);
+}
+
+function clearAuthStorage() {
+  localStorage.removeItem("token");
+  localStorage.removeItem("refreshToken");
+  localStorage.removeItem("userId");
+  localStorage.removeItem("name");
+  localStorage.removeItem("email");
+  localStorage.removeItem("role");
+  localStorage.removeItem("organizationId");
+  localStorage.removeItem("plan");
+  useSettingsStore.getState().clearAuthUser();
+}
+
 class AuthController {
   async login(email: string, password: string) {
-    try {
-      const login = await API.post("/auth/login", {
-        email: email,
-        password: password,
-      });
+    const res = await apiClient.post("/auth/login", { email, password });
+    const data = unwrapData<AuthResponsePayload>(res.data);
+    persistAuthData(data);
+    return res.data;
+  }
 
-      localStorage.setItem("email", login.data.data.email);
-      localStorage.setItem("name", login.data.data.name);
-      localStorage.setItem("token", login.data.data.token);
-      return login.data;
-    } catch (e) {
-      console.error(e);
-      throw e;
-    }
+  async register(
+    name: string,
+    email: string,
+    password: string,
+    organizationName?: string
+  ) {
+    const res = await apiClient.post("/auth/register", {
+      name,
+      email,
+      password,
+      ...(organizationName ? { organizationName } : {}),
+    });
+    const data = unwrapData<AuthResponsePayload>(res.data);
+    persistAuthData(data);
+    return res.data;
   }
 
   async logout() {
+    const refreshToken = localStorage.getItem("refreshToken");
     try {
-      const logout = await API.post(
+      await apiClient.post(
         "/auth/logout",
-        {},
-        {
-          headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-        }
+        refreshToken ? { refreshToken } : {}
       );
-
-      localStorage.removeItem("username");
-      localStorage.removeItem("fullname");
-      localStorage.removeItem("role");
-      localStorage.removeItem("token");
-      return logout.data;
-    } catch (e) {
-      console.error(e);
-      throw e;
+    } finally {
+      clearAuthStorage();
     }
   }
 
-  async logked(token: string) {
-    try {
-      const logked = await API.get("/auth/logked", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      return logked.data;
-    } catch (e) {
-      console.error(e);
-      throw e;
-    }
+  async logked() {
+    // Validates session via httpOnly cookie (and optional Bearer header fallback).
+    const res = await apiClient.get("/auth/me");
+    const data = unwrapData<AuthResponsePayload>(res.data);
+    persistAuthData(data);
+    return res.data;
   }
 }
 

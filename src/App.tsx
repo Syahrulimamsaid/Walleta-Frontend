@@ -1,30 +1,31 @@
 import { BrowserRouter as Router, Routes, Route } from "react-router";
+import { Toaster } from "react-hot-toast";
+import AppLayout from "./layout/AppLayout";
+import { ScrollToTop } from "./components/common/ScrollToTop";
+import AuthMiddleware from "./Middleware/AuthMIddleware";
+import GuestOnly from "./Middleware/GuestMiddleware";
 import AuthSignIn from "./pages/Auth/SignIn";
 import SignIn from "./pages/AuthPages/SignIn";
 import SignUp from "./pages/AuthPages/SignUp";
 import NotFound from "./pages/OtherPage/NotFound";
-import UserProfiles from "./pages/UserProfiles";
-import Videos from "./pages/UiElements/Videos";
-import Images from "./pages/UiElements/Images";
-import Alerts from "./pages/UiElements/Alerts";
-import Badges from "./pages/UiElements/Badges";
-import Avatars from "./pages/UiElements/Avatars";
-import Buttons from "./pages/UiElements/Buttons";
-import LineChart from "./pages/Charts/LineChart";
-import BarChart from "./pages/Charts/BarChart";
-import Calendar from "./pages/Calendar";
-import BasicTables from "./pages/Tables/BasicTables";
-import FormElements from "./pages/Forms/FormElements";
-import Blank from "./pages/Blank";
-import AppLayout from "./layout/AppLayout";
-import { ScrollToTop } from "./components/common/ScrollToTop";
-import Home from "./pages/Dashboard/Home";
-import { Toaster } from "react-hot-toast";
-import AuthMiddleware from "./Middleware/AuthMIddleware";
-import GuestOnly from "./Middleware/GuestMiddleware";
-import IndexTrans from "./pages/Trans/Index";
-import AddTrans from "./pages/Trans/Add";
-import EditTrans from "./pages/Trans/Edit";
+
+import DashboardPage from "./pages/Dashboard/DashboardPage";
+import TransactionsPage from "./pages/transactions/TransactionsPage";
+import TransfersPage from "./pages/transfers/TransfersPage";
+import AccountsPage from "./pages/accounts/AccountsPage";
+import CategoriesPage from "./pages/categories/CategoriesPage";
+import DebtsPage from "./pages/debts/DebtsPage";
+import ReceivablesPage from "./pages/receivables/ReceivablesPage";
+import RecurringPage from "./pages/recurring/RecurringPage";
+import CandidatesPage from "./pages/candidates/CandidatesPage";
+import VoiceAssistantPage from "./pages/voice-assistant/VoiceAssistantPage";
+import ReceiptScannerPage from "./pages/receipt-scanner/ReceiptScannerPage";
+import EmailIntegrationPage from "./pages/email-integration/EmailIntegrationPage";
+import MonthlyReportPage from "./pages/reports/MonthlyReportPage";
+import YearlyReportPage from "./pages/reports/YearlyReportPage";
+import AdditionalReportsPage from "./pages/reports/AdditionalReportsPage";
+import ProfileSettingsPage from "./pages/settings/ProfileSettingsPage";
+import AppSettingsPage from "./pages/settings/AppSettingsPage";
 
 export default function App() {
   return (
@@ -34,41 +35,51 @@ export default function App() {
         <ScrollToTop />
 
         <Routes>
-          {/* Dashboard Layout */}
           <Route element={<AuthMiddleware />} path="/">
             <Route element={<AppLayout />} path="/">
-              <Route index path="/" element={<Home />} />
+              {/* Dashboard */}
+              <Route index path="/" element={<DashboardPage />} />
 
-              {/* Others Page */}
-              <Route path="/profile" element={<UserProfiles />} />
-              <Route path="/calendar" element={<Calendar />} />
-              <Route path="/blank" element={<Blank />} />
+              {/* Transactions */}
+              <Route path="/transactions" element={<TransactionsPage defaultTab="ALL" pageTitle="All Transactions" />} />
+              <Route path="/transactions/income" element={<TransactionsPage defaultTab="INCOME" pageTitle="Income Transactions" />} />
+              <Route path="/transactions/expense" element={<TransactionsPage defaultTab="EXPENSE" pageTitle="Expense Transactions" />} />
+              <Route path="/transfers" element={<TransfersPage />} />
 
-              {/* Forms */}
-              <Route path="/form-elements" element={<FormElements />} />
+              {/* Financial Accounts */}
+              <Route path="/accounts" element={<AccountsPage pageTitle="All Accounts" />} />
+              <Route path="/accounts/cash" element={<AccountsPage filterType="CASH" pageTitle="Cash Accounts" />} />
+              <Route path="/accounts/bank" element={<AccountsPage filterType="BANK" pageTitle="Bank / Debit Accounts" />} />
+              <Route path="/accounts/credit-card" element={<AccountsPage filterType="CREDIT_CARD" pageTitle="Credit Cards" />} />
+              <Route path="/accounts/e-wallet" element={<AccountsPage filterType="E_WALLET" pageTitle="E-Wallet Accounts" />} />
+              <Route path="/accounts/savings" element={<AccountsPage filterType="SAVINGS" pageTitle="Savings Accounts" />} />
+              <Route path="/accounts/investment" element={<AccountsPage filterType="INVESTMENT" pageTitle="Investment Accounts" />} />
 
-              {/* Tables */}
-              <Route path="/basic-tables" element={<BasicTables />} />
+              {/* Financial Management */}
+              <Route path="/categories" element={<CategoriesPage />} />
+              <Route path="/debts" element={<DebtsPage />} />
+              <Route path="/receivables" element={<ReceivablesPage />} />
+              <Route path="/recurring" element={<RecurringPage />} />
 
-              {/* Ui Elements */}
-              <Route path="/alerts" element={<Alerts />} />
-              <Route path="/avatars" element={<Avatars />} />
-              <Route path="/badge" element={<Badges />} />
-              <Route path="/buttons" element={<Buttons />} />
-              <Route path="/images" element={<Images />} />
-              <Route path="/videos" element={<Videos />} />
+              {/* Automation & Unallocated */}
+              <Route path="/voice-assistant" element={<VoiceAssistantPage />} />
+              <Route path="/receipt-scanner" element={<ReceiptScannerPage />} />
+              <Route path="/email-integration" element={<EmailIntegrationPage />} />
+              <Route path="/candidates" element={<CandidatesPage />} />
 
-              {/* Menu */}
-              <Route path="/trans" element={<IndexTrans />} />
-              <Route path="/trans/add" element={<AddTrans />} />
-              <Route
-                path="/trans/edit/:id"
-                element={<EditTrans />}
-              />
+              {/* Reports */}
+              <Route path="/reports/monthly" element={<MonthlyReportPage />} />
+              <Route path="/reports/yearly" element={<YearlyReportPage />} />
+              <Route path="/reports/cash-flow" element={<AdditionalReportsPage kind="CASH_FLOW" />} />
+              <Route path="/reports/accounts" element={<AdditionalReportsPage kind="ACCOUNTS" />} />
+              <Route path="/reports/debt-receivable" element={<AdditionalReportsPage kind="DEBT_RECEIVABLE" />} />
+              <Route path="/reports/credit-cards" element={<AdditionalReportsPage kind="CREDIT_CARD" />} />
+              <Route path="/reports/transfers" element={<AdditionalReportsPage kind="TRANSFERS" />} />
 
-              {/* Charts */}
-              <Route path="/line-chart" element={<LineChart />} />
-              <Route path="/bar-chart" element={<BarChart />} />
+              {/* Settings */}
+              <Route path="/profile" element={<ProfileSettingsPage />} />
+              <Route path="/settings/profile" element={<ProfileSettingsPage />} />
+              <Route path="/settings/application" element={<AppSettingsPage />} />
             </Route>
           </Route>
 
@@ -76,11 +87,8 @@ export default function App() {
             path="/auth/signin"
             element={<GuestOnly children={<AuthSignIn />} />}
           />
-          {/* <Route path="/auth/signin" element={<AuthSignIn />} /> */}
           <Route path="/signin" element={<SignIn />} />
           <Route path="/signup" element={<SignUp />} />
-
-          {/* Fallback Route */}
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Router>

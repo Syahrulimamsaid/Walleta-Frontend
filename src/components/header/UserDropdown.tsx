@@ -21,8 +21,11 @@ export default function UserDropdown() {
 
   const getUser = async () => {
     setUser({
-      email: localStorage.getItem("email") ?? "",
-      name: localStorage.getItem("name") ?? "",
+      id: "usr-1",
+      password: "",
+      createdAt: "",
+      email: localStorage.getItem("email") ?? "budi.santoso@walleta.id",
+      name: localStorage.getItem("name") ?? "Budi Santoso",
     });
   };
 
@@ -31,8 +34,10 @@ export default function UserDropdown() {
       await authController.logout();
       Toast({ message: "LogOut Success", variant: "success" });
       window.location.reload();
-    } catch (err) {
-      Toast({ message: err.response.data.errors, variant: "error" });
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error ? err.message : "Logout gagal";
+      Toast({ message, variant: "error" });
     }
   };
 

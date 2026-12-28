@@ -6,11 +6,7 @@ import { LoadingScreen } from "../context/LoadingScreen";
 const GuestOnly = ({ children }: { children: JSX.Element }) => {
   const [authorized, setAuthorized] = useState<boolean | null>(null);
   useEffect(() => {
-    const checkToken = async () => {
-      const token = localStorage.getItem("token");
-      LogKed(token!).then((res) => setAuthorized(Boolean(res)));
-    };
-    checkToken();
+    LogKed().then((res) => setAuthorized(Boolean(res)));
   }, []);
 
   if (authorized === null) {

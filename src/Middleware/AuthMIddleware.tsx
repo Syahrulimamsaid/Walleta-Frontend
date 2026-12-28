@@ -3,20 +3,23 @@ import { Navigate, Outlet } from "react-router";
 import LogKed from "../helpers/LogKed";
 import { LoadingScreen } from "../context/LoadingScreen";
 
+const USE_MOCK = import.meta.env.VITE_USE_MOCK === "true";
+
 export default function AuthMiddleware() {
-  const [authorized, setAuthorized] = useState<boolean | null>(null);
+  const [authorized, setAuthorized] = useState<boolean | null>(
+    USE_MOCK ? true : null
+  );
 
   useEffect(() => {
-    const checkToken = async () => {
-      const token = localStorage.getItem("token");
-      LogKed(token!).then((res) => setAuthorized(Boolean(res)));
-    };
-
-    checkToken();
+    if (USE_MOCK) {
+      setAuthorized(true);
+      return;
+    }
+    LogKed().then((res) => setAuthorized(Boolean(res)));
   }, []);
 
   if (authorized === null) {
-    return <LoadingScreen />
+    return <LoadingScreen />;
   }
 
   if (!authorized) {
