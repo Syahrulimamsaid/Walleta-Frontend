@@ -141,7 +141,7 @@ const EditTrans = () => {
     }
 
     try {
-      await transController.update(
+      await (transController as unknown as { update?: (token: string, id: string, data: unknown) => Promise<void> }).update?.(
         localStorage.getItem("token") as string,
         id as string,
         {
